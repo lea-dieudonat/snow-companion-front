@@ -29,12 +29,8 @@ API_BASE=http://localhost:3001/api
 npm run dev        # dev server at http://localhost:3000
 ```
 
-**Demo account** (requires the backend seed to be run):
-
-```
-email:    demo@snowcompanion.app
-password: demo1234
-```
+**Demo account** (requires the backend seed to be run): `demo@snowcompanion.app`.
+The password is the `SEED_DEMO_PASSWORD` value set in the backend `.env`.
 
 ## Features
 

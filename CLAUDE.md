@@ -50,9 +50,9 @@ const data = await api<Station[]>('/stations')
 JWT-based auth. The token is stored in a cookie (`auth_token`) via `useCookie` — accessible on both client and server.
 
 - `useUserStore` ([stores/user.ts](stores/user.ts)) — holds `token`, `currentUser`, `isAuthenticated`, `userId`. Exposes `login()`, `register()`, `logout()`, `fetchMe()`.
-- On app init ([app.vue](app.vue)), `fetchMe()` calls `GET /auth/me` to restore `currentUser` from the cookie token. If the token is invalid, it auto-logs out and redirects to `/login`.
+- On app init ([app.vue](app.vue)), `fetchMe()` calls `GET /auth/me` to restore `currentUser` from the cookie token. If the token is invalid, it auto-logs out (no redirect yet: a global guard with 401 handling is planned).
 - `useApi()` automatically injects `Authorization: Bearer <token>` on every request when a token is present.
-- `middleware/auth.ts` — route guard that redirects to `/login` if no token. Applied per-page via `definePageMeta({ middleware: 'auth' })`.
+- `middleware/auth.ts` — route guard that redirects to `/login` if no token cookie (presence only, validity is not checked). Applied per-page, so some pages are still unprotected (see root plan) via `definePageMeta({ middleware: 'auth' })`.
 - Public pages (`/login`, `/register`) use `definePageMeta({ layout: false })` to bypass the default layout.
 
 ### State management
@@ -64,7 +64,7 @@ Shared state lives in Pinia stores (auto-imported from `stores/`):
 
 Composables like `useStations` and `useWeather` are stateless API wrappers — they return async functions only, no refs. `useTrips` orchestrates `useStations` + `useFavoritesStore` for the trips page. `useDashboard` computes all dashboard stats (sessions, top station, top condition, chart data) from the sessions store.
 
-`useAgent` manages the SSE lifecycle for the AI agent (`pages/agent.vue`): it POSTs to `/api/agent/chat` and reads the streaming response via the Fetch `ReadableStream` API (not `EventSource`, which doesn't support POST). It parses `event: token`, `event: tool_call`, `event: done`, and `event: error` events line by line.
+`useAgent` manages the SSE lifecycle for the AI agent (`components/planner/PlannerModal.vue`, mounted in `layouts/default.vue`): it POSTs to `/api/agent/chat` and reads the streaming response via the Fetch `ReadableStream` API (not `EventSource`, which doesn't support POST). It parses `event: token`, `event: tool_call`, `event: done`, and `event: error` events line by line.
 
 ### Styling conventions
 
