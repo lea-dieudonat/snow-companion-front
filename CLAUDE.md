@@ -15,7 +15,7 @@ npm run lint          # ESLint (Vue + TypeScript rules)
 npm run lint:fix      # ESLint with auto-fix
 npm run test          # Vitest in watch mode
 npm run test:run      # Vitest single run (for CI)
-npx nuxt typecheck    # Type-check (vue-tsc -b). `npx vue-tsc --noEmit` alone checks nothing: root tsconfig only has references
+npx nuxt typecheck    # Vérification des types (vue-tsc -b). `npx vue-tsc --noEmit` seul ne vérifie rien : le tsconfig racine n'a que des références
 ```
 
 ## Architecture
@@ -27,10 +27,10 @@ npx nuxt typecheck    # Type-check (vue-tsc -b). `npx vue-tsc --noEmit` alone ch
 ### Key directories
 
 - [pages/](pages/) — File-based routing. `index.vue` is the dashboard. Dynamic routes use `[id].vue` convention.
-- [components/app/](components/app/) — Shared layout primitives: `AppPageHeader`, `AppLoader`, `AppEmptyState`, `AppErrorState` (alert + optional retry), `RangeFilter`. Use them for every loading / error / empty state.
-- [error.vue](error.vue) — 404 / 500 page. Every page sets its title with `useHead({ title })` (template `%s · Snow Companion` in `app.vue`).
+- [components/app/](components/app/) — Briques partagées : `AppPageHeader`, `AppLoader`, `AppEmptyState`, `AppErrorState` (alerte + bouton Réessayer si le parent écoute `@retry`), `RangeFilter`. À utiliser pour tout état chargement / erreur / vide.
+- [error.vue](error.vue) — Page 404 / 500. Chaque page définit son titre avec `useHead({ title })` (modèle `%s · Snow Companion` dans `app.vue`).
 - [composables/](composables/) — API composables (`useStations`, `useWeather`), orchestration (`useTrips`), dashboard logic (`useDashboard`), and SSE agent (`useAgent`). Pages/components stay thin.
-- [middleware/](middleware/) — Route guards. `auth.global.ts` protects every page except `PUBLIC_ROUTES`.
+- [middleware/](middleware/) — Gardes de navigation. `auth.global.ts` protège toutes les pages sauf `PUBLIC_ROUTES`.
 - [stores/](stores/) — Pinia stores for shared state: `useUserStore`, `useFavoritesStore`, `useSessionsStore`.
 - [types/](types/) — TypeScript interfaces (`Station`, `Session`, `StationFilters`, `AgentChatMessage`, etc.)
 - [utils/](utils/) — Pure helper functions (formatting, config lookups).
@@ -48,15 +48,15 @@ const data = await api<Station[]>('/stations')
 
 ### Authentication
 
-JWT-based auth. The token is stored in a cookie (`auth_token`) via `useAuthCookie()` ([composables/useAuthCookie.ts](composables/useAuthCookie.ts)): `secure` (except in dev), `sameSite: 'lax'`, `maxAge` 7 days (aligned with the backend `JWT_EXPIRES_IN`). Always use `useAuthCookie()`, never `useCookie('auth_token')`, so the options stay identical.
+Authentification par JWT. Le token est stocké dans un cookie (`auth_token`) via `useAuthCookie()` ([composables/useAuthCookie.ts](composables/useAuthCookie.ts)) : `secure` en https (suit le protocole de la page), `sameSite: 'lax'`, `maxAge` de 7 jours (aligné sur `JWT_EXPIRES_IN` du backend). Toujours passer par `useAuthCookie()`, jamais `useCookie('auth_token')`, pour garder les mêmes options. Exception connue : `composables/useAgent.ts` (lecture seule), à migrer au lot 7.
 
 - `useUserStore` ([stores/user.ts](stores/user.ts)) — holds `token`, `currentUser`, `isAuthenticated`, `userId`. Exposes `login()`, `register()`, `logout()`, `fetchMe()`.
-- `fetchMe()` calls `GET /auth/me` (once, concurrent calls are shared) and returns `'authenticated' | 'anonymous' | 'unreachable'`. 401/403/404 → logout; network/server error → token kept.
+- `fetchMe()` appelle `GET /auth/me` (un seul appel, les appels simultanés sont mutualisés) et renvoie `'authenticated' | 'anonymous' | 'unreachable'`. 401/403/404 → déconnexion ; erreur réseau ou serveur → token conservé. Il est rappelé quand l'utilisateur manque (accueil, création de session).
 - `useApi()` automatically injects `Authorization: Bearer <token>` on every request when a token is present.
-- `middleware/auth.global.ts` — global guard, logic in [utils/auth-guard.ts](utils/auth-guard.ts) (tested). Protected page without a valid session → `/login?redirect=…`; `/login` or `/register` with a valid session → redirect target or `/`; API unreachable → navigation allowed, the page shows its error state.
-- `useApi()` — a 401 on any endpoint except `/auth/login|register|me` logs out and redirects to `/login`. A request with no HTTP response throws `ApiNetworkError`.
-- Errors: use `getApiErrorMessage(e, overrides)` ([utils/api-error.ts](utils/api-error.ts)) for user-facing messages, never `e.message` (raw `$fetch` text). It tells network errors apart from HTTP ones, even through `useAsyncData`.
-- Onboarding after register: `/profile?onboarding=1` (rider profile) → `/sessions/add-session?onboarding=1` (first session) → `/`.
+- `middleware/auth.global.ts` — garde globale, logique dans [utils/auth-guard.ts](utils/auth-guard.ts) (testée). Page protégée sans session valide → `/login?redirect=…` ; page visiteur (`GUEST_ROUTES` : `/login`, `/register`) avec une session valide → page demandée ou `/` ; page publique (`/about`) → toujours accessible ; API injoignable → navigation autorisée, la page affiche son état d'erreur.
+- `useApi()` — un 401 sur toute route sauf `/auth/login|register|me` déconnecte et redirige vers `/login` (une seule redirection pour des 401 simultanés). Une requête sans réponse HTTP lève `ApiNetworkError`.
+- Erreurs : utiliser `getApiErrorMessage(e, overrides)` ([utils/api-error.ts](utils/api-error.ts)) pour les messages affichés, jamais `e.message` (texte brut de `$fetch`). Il distingue erreur réseau et erreur HTTP, même à travers `useAsyncData`.
+- Onboarding après inscription : `/profile?onboarding=1` (profil rider) → `/sessions/add-session?onboarding=1` (première session) → page demandée avant l'inscription (`redirect`) ou `/`.
 - Public pages (`/login`, `/register`) use `definePageMeta({ layout: false })` to bypass the default layout.
 
 ### State management
