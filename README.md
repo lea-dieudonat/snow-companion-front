@@ -121,6 +121,6 @@ npm run dev        # dev server
 npm run lint       # ESLint (Vue + TypeScript rules)
 npm run lint:fix   # auto-fix
 npm run test:run   # Vitest single run
-npx vue-tsc --noEmit  # type-check without building
+npx nuxt typecheck    # type-check without building
 npm run build      # production build
 ```

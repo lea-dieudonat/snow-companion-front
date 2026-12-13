@@ -15,7 +15,7 @@ npm run lint          # ESLint (Vue + TypeScript rules)
 npm run lint:fix      # ESLint with auto-fix
 npm run test          # Vitest in watch mode
 npm run test:run      # Vitest single run (for CI)
-npx vue-tsc --noEmit  # Type-check without building
+npx nuxt typecheck    # Type-check (vue-tsc -b). `npx vue-tsc --noEmit` alone checks nothing: root tsconfig only has references
 ```
 
 ## Architecture
@@ -27,9 +27,10 @@ npx vue-tsc --noEmit  # Type-check without building
 ### Key directories
 
 - [pages/](pages/) — File-based routing. `index.vue` is the dashboard. Dynamic routes use `[id].vue` convention.
-- [components/app/](components/app/) — Shared layout primitives: `AppPageHeader`, `AppLoader`, `EmptyState`, `RangeFilter`.
+- [components/app/](components/app/) — Shared layout primitives: `AppPageHeader`, `AppLoader`, `AppEmptyState`, `AppErrorState` (alert + optional retry), `RangeFilter`. Use them for every loading / error / empty state.
+- [error.vue](error.vue) — 404 / 500 page. Every page sets its title with `useHead({ title })` (template `%s · Snow Companion` in `app.vue`).
 - [composables/](composables/) — API composables (`useStations`, `useWeather`), orchestration (`useTrips`), dashboard logic (`useDashboard`), and SSE agent (`useAgent`). Pages/components stay thin.
-- [middleware/](middleware/) — Route guards. `auth.ts` protects all non-public pages.
+- [middleware/](middleware/) — Route guards. `auth.global.ts` protects every page except `PUBLIC_ROUTES`.
 - [stores/](stores/) — Pinia stores for shared state: `useUserStore`, `useFavoritesStore`, `useSessionsStore`.
 - [types/](types/) — TypeScript interfaces (`Station`, `Session`, `StationFilters`, `AgentChatMessage`, etc.)
 - [utils/](utils/) — Pure helper functions (formatting, config lookups).
@@ -47,12 +48,15 @@ const data = await api<Station[]>('/stations')
 
 ### Authentication
 
-JWT-based auth. The token is stored in a cookie (`auth_token`) via `useCookie` — accessible on both client and server.
+JWT-based auth. The token is stored in a cookie (`auth_token`) via `useAuthCookie()` ([composables/useAuthCookie.ts](composables/useAuthCookie.ts)): `secure` (except in dev), `sameSite: 'lax'`, `maxAge` 7 days (aligned with the backend `JWT_EXPIRES_IN`). Always use `useAuthCookie()`, never `useCookie('auth_token')`, so the options stay identical.
 
 - `useUserStore` ([stores/user.ts](stores/user.ts)) — holds `token`, `currentUser`, `isAuthenticated`, `userId`. Exposes `login()`, `register()`, `logout()`, `fetchMe()`.
-- On app init ([app.vue](app.vue)), `fetchMe()` calls `GET /auth/me` to restore `currentUser` from the cookie token. If the token is invalid, it auto-logs out (no redirect yet: a global guard with 401 handling is planned).
+- `fetchMe()` calls `GET /auth/me` (once, concurrent calls are shared) and returns `'authenticated' | 'anonymous' | 'unreachable'`. 401/403/404 → logout; network/server error → token kept.
 - `useApi()` automatically injects `Authorization: Bearer <token>` on every request when a token is present.
-- `middleware/auth.ts` — route guard that redirects to `/login` if no token cookie (presence only, validity is not checked). Applied per-page, so some pages are still unprotected (see root plan) via `definePageMeta({ middleware: 'auth' })`.
+- `middleware/auth.global.ts` — global guard, logic in [utils/auth-guard.ts](utils/auth-guard.ts) (tested). Protected page without a valid session → `/login?redirect=…`; `/login` or `/register` with a valid session → redirect target or `/`; API unreachable → navigation allowed, the page shows its error state.
+- `useApi()` — a 401 on any endpoint except `/auth/login|register|me` logs out and redirects to `/login`. A request with no HTTP response throws `ApiNetworkError`.
+- Errors: use `getApiErrorMessage(e, overrides)` ([utils/api-error.ts](utils/api-error.ts)) for user-facing messages, never `e.message` (raw `$fetch` text). It tells network errors apart from HTTP ones, even through `useAsyncData`.
+- Onboarding after register: `/profile?onboarding=1` (rider profile) → `/sessions/add-session?onboarding=1` (first session) → `/`.
 - Public pages (`/login`, `/register`) use `definePageMeta({ layout: false })` to bypass the default layout.
 
 ### State management
