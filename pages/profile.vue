@@ -2,6 +2,13 @@
 import type { UpsertProfilePayload } from '@/composables/useProfile';
 
 definePageMeta({ layout: 'default' });
+useHead({ title: 'Mon profil' });
+
+const route = useRoute();
+// Onboarding (après inscription) : étape 1 = profil rider, étape 2 = première session.
+const isOnboarding = computed(() => route.query.onboarding === '1');
+const goToFirstSession = () =>
+  navigateTo({ path: '/sessions/add-session', query: { onboarding: '1' } });
 
 const userStore = useUserStore();
 const sessionsStore = useSessionsStore();
@@ -47,12 +54,25 @@ const handleSubmit = async (payload: UpsertProfilePayload) => {
   success.value = false;
   const ok = await save(payload);
   if (ok) success.value = true;
+  if (ok && isOnboarding.value) await goToFirstSession();
 };
 </script>
 
 <template>
   <div class="page-container-sm">
     <AppPageHeader title="Mon profil" icon="i-lucide-user" />
+
+    <!-- ── Onboarding (étape 1/2) ───────────────────────────────────────── -->
+    <UAlert
+      v-if="isOnboarding"
+      color="primary"
+      variant="soft"
+      icon="i-lucide-party-popper"
+      class="mb-6"
+      title="Bienvenue ! Étape 1 sur 2 : ton profil rider"
+      description="Indique ta pratique et ton niveau : l'assistant s'en servira pour te proposer des stations adaptées. Ensuite, tu pourras ajouter ta première session."
+      :actions="[{ label: 'Passer cette étape', color: 'neutral', variant: 'ghost', onClick: goToFirstSession }]"
+    />
 
     <!-- ── Identité ─────────────────────────────────────────────────────── -->
     <UCard class="mb-6">
@@ -72,8 +92,8 @@ const handleSubmit = async (payload: UpsertProfilePayload) => {
       </div>
     </UCard>
 
-    <!-- ── Stats saison ──────────────────────────────────────────────────── -->
-    <UCard class="mb-6">
+    <!-- ── Stats saison (masquées pendant l'onboarding : rien à montrer) ─── -->
+    <UCard v-if="!isOnboarding" class="mb-6">
       <template #header>
         <h2 class="heading-card">
           <UIcon name="i-lucide-bar-chart-3" class="text-ice-500" />
@@ -146,7 +166,7 @@ const handleSubmit = async (payload: UpsertProfilePayload) => {
     </UCard>
 
     <!-- ── Compte ────────────────────────────────────────────────────────── -->
-    <UCard>
+    <UCard v-if="!isOnboarding">
       <template #header>
         <h2 class="heading-card">
           <UIcon name="i-lucide-settings" class="text-mountain-400" />

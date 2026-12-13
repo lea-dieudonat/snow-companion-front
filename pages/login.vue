@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import { APP_NAME } from '@/constants/app.constants';
+import { getApiErrorMessage } from '@/utils/api-error';
+import { sanitizeRedirect } from '@/utils/auth-guard';
+
 definePageMeta({ layout: false });
+useHead({ title: 'Connexion' });
 
 const userStore = useUserStore();
-const router = useRouter();
+const route = useRoute();
 
 const form = reactive({ email: '', password: '' });
 const error = ref<string | null>(null);
@@ -13,9 +18,13 @@ async function handleLogin() {
   loading.value = true;
   try {
     await userStore.login(form);
-    await router.push('/');
-  } catch {
-    error.value = 'Email ou mot de passe incorrect.';
+    await navigateTo(sanitizeRedirect(route.query.redirect));
+  } catch (e) {
+    // 400 (format invalide) et 401 : identifiants ; sinon réseau, serveur, trop de tentatives.
+    error.value = getApiErrorMessage(e, {
+      unauthorized: 'Email ou mot de passe incorrect.',
+      client: 'Email ou mot de passe incorrect.',
+    });
   } finally {
     loading.value = false;
   }
@@ -28,7 +37,7 @@ async function handleLogin() {
       <template #header>
         <div class="text-center space-y-1">
           <UIcon name="i-lucide-mountain-snow" class="text-4xl text-ice-500" />
-          <h1 class="heading-card justify-center">Snow Companion</h1>
+          <h1 class="heading-card justify-center">{{ APP_NAME }}</h1>
           <p class="text-mountain-500 text-sm">Connecte-toi à ton espace</p>
         </div>
       </template>
@@ -42,7 +51,7 @@ async function handleLogin() {
           <UInput v-model="form.password" type="password" placeholder="••••••••" autocomplete="current-password" class="w-full" />
         </UFormField>
 
-        <UAlert v-if="error" color="error" variant="soft" :description="error" />
+        <UAlert v-if="error" color="error" variant="soft" icon="i-lucide-alert-circle" :description="error" role="alert" />
 
         <UButton type="submit" color="primary" block :loading="loading">
           Connexion
@@ -52,7 +61,7 @@ async function handleLogin() {
       <template #footer>
         <p class="text-center text-sm text-mountain-500">
           Pas encore de compte ?
-          <NuxtLink to="/register" class="text-ice-500 font-medium hover:underline">Créer un compte</NuxtLink>
+          <NuxtLink :to="{ path: '/register', query: route.query }" class="text-ice-500 font-medium hover:underline">Créer un compte</NuxtLink>
         </p>
       </template>
     </UCard>

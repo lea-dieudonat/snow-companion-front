@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { APP_NAME } from '@/constants/app.constants';
+import { getApiErrorMessage } from '@/utils/api-error';
+
 definePageMeta({ layout: false });
+useHead({ title: 'Créer un compte' });
 
 const userStore = useUserStore();
-const router = useRouter();
 
 const form = reactive({ name: '', email: '', password: '' });
 const error = ref<string | null>(null);
@@ -13,9 +16,13 @@ async function handleRegister() {
   loading.value = true;
   try {
     await userStore.register(form);
-    await router.push('/trips');
-  } catch {
-    error.value = 'Impossible de créer le compte. Cet email est peut-être déjà utilisé.';
+    // Onboarding : profil rider, puis première session.
+    await navigateTo({ path: '/profile', query: { onboarding: '1' } });
+  } catch (e) {
+    error.value = getApiErrorMessage(e, {
+      conflict: 'Un compte existe déjà avec cet email.',
+      client: 'Vérifie les champs : email valide et mot de passe de 8 à 72 caractères.',
+    });
   } finally {
     loading.value = false;
   }
@@ -28,7 +35,7 @@ async function handleRegister() {
       <template #header>
         <div class="text-center space-y-1">
           <UIcon name="i-lucide-mountain-snow" class="text-4xl text-ice-500" />
-          <h1 class="heading-card">Snow Companion</h1>
+          <h1 class="heading-card justify-center">{{ APP_NAME }}</h1>
           <p class="text-mountain-500 text-sm">Crée ton espace rider</p>
         </div>
       </template>
@@ -42,12 +49,12 @@ async function handleRegister() {
           <UInput v-model="form.email" type="email" placeholder="ton@email.com" autocomplete="email" class="w-full" />
         </UFormField>
 
-        <UFormField label="Mot de passe" name="password">
+        <UFormField label="Mot de passe" name="password" hint="8 caractères minimum">
           <UInput v-model="form.password" type="password" placeholder="••••••••" autocomplete="new-password"
-            class="w-full" />
+            minlength="8" maxlength="72" class="w-full" />
         </UFormField>
 
-        <UAlert v-if="error" color="error" variant="soft" :description="error" />
+        <UAlert v-if="error" color="error" variant="soft" icon="i-lucide-alert-circle" :description="error" role="alert" />
 
         <UButton type="submit" color="primary" block :loading="loading">
           Créer mon compte
