@@ -11,7 +11,7 @@ vi.mock('@/composables/useApi', () => ({
 const MOCK_USER_ID = 'test-user-id';
 
 vi.mock('@/stores/user', () => ({
-  useUserStore: () => ({ userId: MOCK_USER_ID }),
+  useUserStore: () => ({ userId: MOCK_USER_ID, fetchMe: async () => 'anonymous' }),
 }));
 
 const makeSession = (overrides: Partial<Session> = {}): Session => ({

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useTrips } from '@/composables/useTrips';
-definePageMeta({ layout: 'default', middleware: 'auth' });
+definePageMeta({ layout: 'default' });
 
 const {
   favoriteStations,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CONDITIONS } from '@/constants/conditions';
 
-definePageMeta({ layout: 'default', middleware: 'auth' });
+definePageMeta({ layout: 'default' });
 
 const {
   loading,

@@ -5,7 +5,7 @@ import { CONDITIONS } from '@/constants/conditions';
 
 Chart.register(...registerables);
 
-definePageMeta({ layout: 'default', middleware: 'auth' });
+definePageMeta({ layout: 'default' });
 
 const store = useSessionsStore();
 

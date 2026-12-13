@@ -77,4 +77,58 @@ describe('useUserStore', () => {
     expect(store.currentUser).toBeNull();
     expect(store.isAuthenticated).toBe(false);
   });
+
+  describe('fetchMe()', () => {
+    const fetchError = (statusCode?: number) =>
+      Object.assign(new Error('fetch failed'), { name: 'FetchError', statusCode });
+
+    async function loggedInStore() {
+      mockApi.mockResolvedValueOnce(mockAuthResponse);
+      const store = useUserStore();
+      await store.login({ email: 'alex@test.com', password: 'password' });
+      store.currentUser = null; // simule un rechargement : token présent, utilisateur inconnu
+      return store;
+    }
+
+    it('renvoie "anonymous" sans token, sans appeler l\'API', async () => {
+      const store = useUserStore();
+      store.logout();
+      expect(await store.fetchMe()).toBe('anonymous');
+      expect(mockApi).not.toHaveBeenCalled();
+    });
+
+    it('restaure l\'utilisateur quand le token est valide', async () => {
+      const store = await loggedInStore();
+      mockApi.mockResolvedValueOnce({ user: mockAuthResponse.user });
+
+      expect(await store.fetchMe()).toBe('authenticated');
+      expect(mockApi).toHaveBeenLastCalledWith('/auth/me');
+      expect(store.isAuthenticated).toBe(true);
+    });
+
+    it('déconnecte sur un 401 (token expiré)', async () => {
+      const store = await loggedInStore();
+      mockApi.mockRejectedValueOnce(fetchError(401));
+
+      expect(await store.fetchMe()).toBe('anonymous');
+      expect(store.token).toBeNull();
+    });
+
+    it('conserve le token si l\'API est injoignable', async () => {
+      const store = await loggedInStore();
+      mockApi.mockRejectedValueOnce(fetchError(undefined));
+
+      expect(await store.fetchMe()).toBe('unreachable');
+      expect(store.token).toBe('fake-jwt-token');
+    });
+
+    it('mutualise les vérifications simultanées', async () => {
+      const store = await loggedInStore();
+      mockApi.mockResolvedValueOnce({ user: mockAuthResponse.user });
+
+      const [a, b] = await Promise.all([store.fetchMe(), store.fetchMe()]);
+      expect([a, b]).toEqual(['authenticated', 'authenticated']);
+      expect(mockApi).toHaveBeenCalledTimes(2); // login + un seul /auth/me
+    });
+  });
 });

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { UpsertProfilePayload } from '@/composables/useProfile';
 
-definePageMeta({ layout: 'default', middleware: 'auth' });
+definePageMeta({ layout: 'default' });
 
 const userStore = useUserStore();
 const sessionsStore = useSessionsStore();
