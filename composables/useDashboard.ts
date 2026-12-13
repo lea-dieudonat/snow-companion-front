@@ -37,6 +37,8 @@ export const useDashboard = () => {
         error.value = '';
         try {
             await Promise.all([
+                // Recharge l'utilisateur s'il n'a pas pu l'être (API injoignable au chargement).
+                userStore.fetchMe(),
                 sessionsStore.load(),
                 favoritesStore.load(),
                 tripsStore.load(),

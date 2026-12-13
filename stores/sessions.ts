@@ -17,6 +17,8 @@ export const useSessionsStore = defineStore('sessions', () => {
   }
 
   async function create(input: Omit<CreateSessionInput, 'userId'>) {
+    // L'utilisateur n'est pas chargé si l'API était injoignable au chargement de la page.
+    if (!userStore.userId) await userStore.fetchMe();
     const { userId } = userStore;
     if (!userId) throw new Error('Utilisateur non authentifié');
     const { session } = await api<{ session: Session }>('/sessions', {
