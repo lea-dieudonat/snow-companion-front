@@ -27,6 +27,15 @@ describe('getApiErrorKind', () => {
     expect(getApiErrorKind({ name: 'NuxtError', statusCode: 500, data: { networkError: true } })).toBe('network');
   });
 
+  it('ne prend pas une erreur JS enveloppée par Nuxt (500 par défaut) pour une panne serveur', () => {
+    expect(getApiErrorKind({ name: 'NuxtError', statusCode: 500 })).toBe('unknown');
+  });
+
+  it('reconnaît un vrai 500 enveloppé par Nuxt (corps ou statusMessage conservés)', () => {
+    expect(getApiErrorKind({ name: 'NuxtError', statusCode: 500, data: { error: 'boom' } })).toBe('server');
+    expect(getApiErrorKind({ name: 'NuxtError', statusCode: 502, statusMessage: 'Bad Gateway' })).toBe('server');
+  });
+
   it('garde le code HTTP d\'une erreur enveloppée par Nuxt', () => {
     expect(getApiErrorKind({ name: 'NuxtError', statusCode: 404 })).toBe('not-found');
   });

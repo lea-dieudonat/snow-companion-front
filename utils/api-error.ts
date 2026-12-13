@@ -24,6 +24,16 @@ export function isNetworkFailure(error: unknown): boolean {
   return e.name === 'FetchError' && getStatusCode(error) === undefined;
 }
 
+/**
+ * Vrai si l'erreur vient d'une réponse HTTP. Nuxt donne le code 500 par défaut à
+ * toute erreur levée dans `useAsyncData` (ex. un bug JS) : sans `data` ni
+ * `statusMessage` recopiés de la réponse, ce 500 n'est pas une erreur du serveur.
+ */
+function isHttpResponseError(error: object): boolean {
+  const e = error as { name?: unknown; data?: unknown; statusMessage?: unknown };
+  return e.name === 'FetchError' || e.data !== undefined || !!e.statusMessage;
+}
+
 /** Code HTTP d'une erreur `$fetch` (ofetch), ou `undefined` si aucune réponse n'a été reçue. */
 export function getStatusCode(error: unknown): number | undefined {
   if (!error || typeof error !== 'object') return undefined;
@@ -41,6 +51,7 @@ export function getApiErrorKind(error: unknown): ApiErrorKind {
   if (isNetworkFailure(error)) return 'network';
   const status = getStatusCode(error);
   if (status === undefined) return 'unknown';
+  if (status >= 500 && !isHttpResponseError(error)) return 'unknown';
   if (status === 401 || status === 403) return 'unauthorized';
   if (status === 404) return 'not-found';
   if (status === 409) return 'conflict';

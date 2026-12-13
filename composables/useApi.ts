@@ -21,9 +21,21 @@ export const useApi = () => {
         // Token expiré ou révoqué : on déconnecte et on renvoie vers la connexion.
         if (context.response.status === 401 && token.value && !AUTH_ENDPOINTS.includes(path)) {
           await nuxtApp.runWithContext(async () => {
-            useUserStore().logout();
-            const route = useRoute();
-            await navigateTo(`/login?redirect=${encodeURIComponent(route.fullPath)}`);
+            // Plusieurs requêtes peuvent recevoir 401 en même temps (ex. accueil) :
+            // une seule redirection, pour garder la page d'origine dans `redirect`.
+            // État par application (useState), pas par module : partagé entre requêtes côté serveur sinon.
+            const redirecting = useState('auth-401-redirecting', () => false);
+            if (redirecting.value) return;
+            redirecting.value = true;
+            try {
+              useUserStore().logout();
+              const route = useRoute();
+              if (route.path !== '/login') {
+                await navigateTo(`/login?redirect=${encodeURIComponent(route.fullPath)}`);
+              }
+            } finally {
+              redirecting.value = false;
+            }
           });
         }
         const userHooks = options?.onResponseError;
