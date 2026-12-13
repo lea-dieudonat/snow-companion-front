@@ -281,7 +281,7 @@ const ratingStars = (r: number) => '★'.repeat(r) + '☆'.repeat(5 - r);
 
     <AppErrorState
       v-else-if="loadError" title="Impossible de charger tes sessions"
-      :description="getApiErrorMessage(loadError.cause ?? loadError)" @retry="fetchSessions()" />
+      :description="getApiErrorMessage(loadError)" @retry="fetchSessions()" />
 
     <template v-else>
     <!-- ── Sélecteur de saison ──────────────────────────────────────────── -->

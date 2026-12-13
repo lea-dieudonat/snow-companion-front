@@ -16,7 +16,7 @@ const { data: station, error, pending, refresh } = await useLazyAsyncData(
 
 useHead({ title: computed(() => station.value?.name ?? 'Station') });
 
-const errorKind = computed(() => (error.value ? getApiErrorKind(error.value.cause ?? error.value) : null));
+const errorKind = computed(() => (error.value ? getApiErrorKind(error.value) : null));
 
 const totalSlopesFromDetail = computed(() => {
     const d = station.value?.liveData?.slopesDetail;
@@ -55,7 +55,7 @@ const liveUpdatedAt = computed(() => {
                     description="Cette station n'existe pas ou n'est plus référencée." icon="i-lucide-map-pin-off" dashed />
                 <AppErrorState
                     v-else title="Impossible de charger cette station"
-                    :description="getApiErrorMessage(error?.cause ?? error)" @retry="refresh()" />
+                    :description="getApiErrorMessage(error)" @retry="refresh()" />
                 <UButton icon="i-lucide-arrow-left" color="neutral" variant="ghost" @click="router.push('/trips')">
                     Retour aux stations
                 </UButton>

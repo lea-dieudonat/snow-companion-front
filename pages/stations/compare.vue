@@ -60,7 +60,7 @@ icon="i-lucide-arrow-left" variant="ghost" color="neutral" class="mb-6"
             <!-- Error -->
             <AppErrorState
                 v-else-if="error || !stations" title="Impossible de charger les stations"
-                :description="getApiErrorMessage(error?.cause ?? error)" class="max-w-xl mx-auto" @retry="refresh()" />
+                :description="getApiErrorMessage(error)" class="max-w-xl mx-auto" @retry="refresh()" />
 
             <template v-else>
 

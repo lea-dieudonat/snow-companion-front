@@ -1,6 +1,29 @@
 /** Catégorie d'une erreur d'appel à l'API. */
 export type ApiErrorKind = 'network' | 'unauthorized' | 'not-found' | 'conflict' | 'rate-limited' | 'client' | 'server' | 'unknown';
 
+/**
+ * Erreur levée par `useApi` quand la requête n'a reçu aucune réponse.
+ * Le marqueur est porté par `data`, que Nuxt conserve quand il enveloppe l'erreur
+ * (`useAsyncData`) et transmet du rendu serveur au client ; le code HTTP, lui,
+ * deviendrait 500 par défaut.
+ */
+export class ApiNetworkError extends Error {
+  readonly data = { networkError: true } as const;
+
+  constructor(cause?: unknown) {
+    super('Serveur injoignable', { cause });
+    this.name = 'ApiNetworkError';
+  }
+}
+
+/** Vrai si `$fetch` a échoué sans réponse HTTP (réseau, serveur arrêté, CORS, timeout). */
+export function isNetworkFailure(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const e = error as { name?: unknown; data?: { networkError?: unknown } };
+  if (e.data?.networkError === true) return true;
+  return e.name === 'FetchError' && getStatusCode(error) === undefined;
+}
+
 /** Code HTTP d'une erreur `$fetch` (ofetch), ou `undefined` si aucune réponse n'a été reçue. */
 export function getStatusCode(error: unknown): number | undefined {
   if (!error || typeof error !== 'object') return undefined;
@@ -15,10 +38,9 @@ export function getStatusCode(error: unknown): number | undefined {
  */
 export function getApiErrorKind(error: unknown): ApiErrorKind {
   if (!error || typeof error !== 'object') return 'unknown';
+  if (isNetworkFailure(error)) return 'network';
   const status = getStatusCode(error);
-  if (status === undefined) {
-    return 'name' in error && (error as { name?: unknown }).name === 'FetchError' ? 'network' : 'unknown';
-  }
+  if (status === undefined) return 'unknown';
   if (status === 401 || status === 403) return 'unauthorized';
   if (status === 404) return 'not-found';
   if (status === 409) return 'conflict';

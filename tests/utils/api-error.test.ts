@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getApiErrorKind, getApiErrorMessage } from '@/utils/api-error';
+import { ApiNetworkError, getApiErrorKind, getApiErrorMessage } from '@/utils/api-error';
 
 const fetchError = (statusCode?: number) =>
   Object.assign(new Error('fetch failed'), { name: 'FetchError', statusCode });
@@ -20,6 +20,15 @@ describe('getApiErrorKind', () => {
     [503, 'server'],
   ] as const)('classe le code %i en %s', (status, kind) => {
     expect(getApiErrorKind(fetchError(status))).toBe(kind);
+  });
+
+  it('reconnaît une erreur réseau enveloppée par Nuxt (code 500 par défaut, data conservé)', () => {
+    expect(getApiErrorKind(new ApiNetworkError())).toBe('network');
+    expect(getApiErrorKind({ name: 'NuxtError', statusCode: 500, data: { networkError: true } })).toBe('network');
+  });
+
+  it('garde le code HTTP d\'une erreur enveloppée par Nuxt', () => {
+    expect(getApiErrorKind({ name: 'NuxtError', statusCode: 404 })).toBe('not-found');
   });
 
   it('renvoie "unknown" pour une erreur qui ne vient pas de $fetch', () => {

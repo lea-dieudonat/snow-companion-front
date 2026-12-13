@@ -1,4 +1,6 @@
 // Ces routes gèrent elles-mêmes le 401 (mauvais identifiants, vérification du token).
+import { ApiNetworkError, isNetworkFailure } from '@/utils/api-error';
+
 const AUTH_ENDPOINTS = ['/auth/login', '/auth/register', '/auth/me'];
 
 export const useApi = () => {
@@ -28,6 +30,8 @@ export const useApi = () => {
         const hooks = Array.isArray(userHooks) ? userHooks : userHooks ? [userHooks] : [];
         for (const hook of hooks) await hook(context);
       },
+    }).catch((error: unknown) => {
+      throw isNetworkFailure(error) ? new ApiNetworkError(error) : error;
     });
   };
 };
