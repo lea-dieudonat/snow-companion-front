@@ -20,7 +20,7 @@ definePageMeta({ layout: 'default' });
           et planifier tes prochaines aventures en montagne ! ⛰️
         </p>
 
-        <UDivider />
+        <USeparator />
 
         <div class="text-center">
           <UBadge color="primary" variant="soft" size="lg">
@@ -29,7 +29,7 @@ definePageMeta({ layout: 'default' });
           </UBadge>
         </div>
 
-        <UDivider />
+        <USeparator />
 
         <p class="text-sm text-mountain-700/70 text-center flex items-center justify-center gap-2">
           <UIcon name="i-lucide-heart" class="text-error-500" />

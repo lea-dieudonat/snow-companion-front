@@ -162,7 +162,7 @@ const handleSubmit = async (payload: UpsertProfilePayload) => {
           trailing-icon="i-lucide-arrow-right" to="/trips" class="justify-between">
           Voir mes trips
         </UButton>
-        <UDivider class="my-2" />
+        <USeparator class="my-2" />
         <UButton color="error" variant="soft" block icon="i-lucide-log-out" @click="handleLogout">
           Déconnexion
         </UButton>

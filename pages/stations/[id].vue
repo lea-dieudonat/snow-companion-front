@@ -214,7 +214,7 @@ class="font-medium capitalize"
                                 </div>
                             </div>
 
-                            <UDivider />
+                            <USeparator />
 
                             <div class="flex items-start gap-3">
                                 <UIcon name="i-lucide-train-front" class="text-2xl text-ice-500 mt-1" />
@@ -226,7 +226,7 @@ class="font-medium capitalize"
                                 </div>
                             </div>
 
-                            <UDivider />
+                            <USeparator />
 
                             <div class="flex items-start gap-3">
                                 <UIcon name="i-lucide-car" class="text-2xl text-ice-500 mt-1" />
@@ -275,7 +275,7 @@ class="font-medium capitalize"
                                     <span v-if="station.liveData.pistesTotal" class="text-mountain-400 font-normal">/ {{ station.liveData.pistesTotal }}</span>
                                 </span>
                             </div>
-                            <UDivider />
+                            <USeparator />
                             <div class="flex justify-between items-center">
                                 <span class="text-sm text-mountain-600 dark:text-mountain-400 flex items-center gap-1">
                                     <UIcon name="i-lucide-snowflake" />

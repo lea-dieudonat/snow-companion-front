@@ -51,7 +51,7 @@
           <h3 class="text-sm font-semibold text-mountain-700 dark:text-mountain-300 uppercase tracking-wide">
             Performances <span class="text-mountain-400 font-normal normal-case tracking-normal">(optionnel)</span>
           </h3>
-          <UDivider class="flex-1" />
+          <USeparator class="flex-1" />
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
