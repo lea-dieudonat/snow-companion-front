@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { getApiErrorKind, getApiErrorMessage } from '@/utils/api-error';
+
 definePageMeta({ layout: 'default' });
 
 const route = useRoute();
@@ -7,10 +9,14 @@ const { getStationById } = useStations();
 
 const stationId = route.params.id as string;
 
-const { data: station, error, pending } = await useLazyAsyncData(
+const { data: station, error, pending, refresh } = await useLazyAsyncData(
     `station-${stationId}`,
     () => getStationById(stationId)
 );
+
+useHead({ title: computed(() => station.value?.name ?? 'Station') });
+
+const errorKind = computed(() => (error.value ? getApiErrorKind(error.value.cause ?? error.value) : null));
 
 const totalSlopesFromDetail = computed(() => {
     const d = station.value?.liveData?.slopesDetail;
@@ -43,15 +49,17 @@ const liveUpdatedAt = computed(() => {
 
         <!-- Error state -->
         <div v-else-if="error || !station" class="p-4 md:p-8">
-            <UAlert
-color="error" variant="soft" icon="i-lucide-alert-circle" title="Erreur"
-                description="Impossible de charger les informations de cette station." class="max-w-2xl mx-auto">
-                <template #actions>
-                    <UButton color="error" variant="outline" @click="router.push('/trips')">
-                        Retour aux stations
-                    </UButton>
-                </template>
-            </UAlert>
+            <div class="max-w-2xl mx-auto space-y-4">
+                <AppEmptyState
+                    v-if="errorKind === 'not-found' || (!error && !station)" label="Station introuvable"
+                    description="Cette station n'existe pas ou n'est plus référencée." icon="i-lucide-map-pin-off" dashed />
+                <AppErrorState
+                    v-else title="Impossible de charger cette station"
+                    :description="getApiErrorMessage(error?.cause ?? error)" @retry="refresh()" />
+                <UButton icon="i-lucide-arrow-left" color="neutral" variant="ghost" @click="router.push('/trips')">
+                    Retour aux stations
+                </UButton>
+            </div>
         </div>
 
         <!-- Station content -->

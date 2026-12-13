@@ -2,14 +2,16 @@
 import { Chart, registerables } from 'chart.js';
 import type { Session } from '@/types/session.types';
 import { CONDITIONS } from '@/constants/conditions';
+import { getApiErrorMessage } from '@/utils/api-error';
 
 Chart.register(...registerables);
 
 definePageMeta({ layout: 'default' });
+useHead({ title: 'Mes stats' });
 
 const store = useSessionsStore();
 
-const { data: sessions, refresh: fetchSessions } = await useAsyncData(
+const { data: sessions, refresh: fetchSessions, status, error: loadError } = await useAsyncData(
   'sessions',
   () => store.load().then(() => store.sessions),
   { default: () => [] as Session[] }
@@ -275,6 +277,13 @@ const ratingStars = (r: number) => '★'.repeat(r) + '☆'.repeat(5 - r);
       </UButton>
     </div>
 
+    <AppLoader v-if="status === 'pending' && !sessions?.length" size="lg" label="Chargement de tes sessions..." />
+
+    <AppErrorState
+      v-else-if="loadError" title="Impossible de charger tes sessions"
+      :description="getApiErrorMessage(loadError.cause ?? loadError)" @retry="fetchSessions()" />
+
+    <template v-else>
     <!-- ── Sélecteur de saison ──────────────────────────────────────────── -->
     <div v-if="(sessions?.length ?? 0) > 0" class="flex items-center gap-2 flex-wrap mb-6">
       <button
@@ -385,13 +394,15 @@ const ratingStars = (r: number) => '★'.repeat(r) + '☆'.repeat(5 - r);
       </template>
 
       <!-- Vide -->
-      <div v-if="!filteredSessions.length" class="text-center py-12">
-        <UIcon name="i-lucide-snowflake" class="text-5xl text-mountain-300 mx-auto mb-3" />
-        <p class="text-muted mb-4">Aucune session pour le moment.</p>
-        <UButton v-if="!sessions?.length" to="/sessions/add-session" color="primary" icon="i-lucide-plus">
+      <AppEmptyState
+        v-if="!filteredSessions.length"
+        :label="sessions?.length ? 'Aucune session sur cette saison' : 'Aucune session pour le moment'"
+        :description="sessions?.length ? 'Choisis une autre saison ou « Tout ».' : 'Note ta première sortie pour démarrer ton journal.'"
+        icon="i-lucide-snowflake">
+        <UButton v-if="!sessions?.length" to="/sessions/add-session" color="primary" icon="i-lucide-plus" class="mt-4">
           Ajouter ma première session
         </UButton>
-      </div>
+      </AppEmptyState>
 
       <!-- Liste -->
       <div v-else class="divide-y divide-mountain-100 dark:divide-mountain-700">
@@ -437,6 +448,7 @@ const ratingStars = (r: number) => '★'.repeat(r) + '☆'.repeat(5 - r);
         </button>
       </div>
     </UCard>
+    </template>
 
     <!-- ── Modale détail ──────────────────────────────────────────────────── -->
     <UModal v-model:open="isDetailOpen" :title="selectedSession?.station ?? ''" size="lg">

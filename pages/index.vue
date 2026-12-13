@@ -2,6 +2,7 @@
 import { CONDITIONS } from '@/constants/conditions';
 
 definePageMeta({ layout: 'default' });
+useHead({ title: 'Tableau de bord' });
 
 const {
   loading,
@@ -59,7 +60,9 @@ const tripStatusLabel = (status: string) => {
     <AppLoader v-if="loading" size="lg" label="Chargement du tableau de bord..." />
 
     <!-- ── Erreur ─────────────────────────────────────────────────────── -->
-    <UAlert v-else-if="error" color="error" variant="soft" icon="i-lucide-alert-circle" :title="error" class="mb-6" />
+    <AppErrorState
+      v-else-if="error" title="Impossible de charger le tableau de bord" :description="error" class="mb-6"
+      @retry="loadData" />
 
     <!-- ── Contenu ────────────────────────────────────────────────────── -->
     <template v-else>

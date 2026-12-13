@@ -7,8 +7,9 @@ useHead({ title: 'Mon profil' });
 const route = useRoute();
 // Onboarding (après inscription) : étape 1 = profil rider, étape 2 = première session.
 const isOnboarding = computed(() => route.query.onboarding === '1');
-const goToFirstSession = () =>
-  navigateTo({ path: '/sessions/add-session', query: { onboarding: '1' } });
+const goToFirstSession = async () => {
+  await navigateTo({ path: '/sessions/add-session', query: { onboarding: '1' } });
+};
 
 const userStore = useUserStore();
 const sessionsStore = useSessionsStore();

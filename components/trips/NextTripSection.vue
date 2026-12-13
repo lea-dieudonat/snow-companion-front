@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import type { CreateTripInput } from '@/types/trip.types';
+import { getApiErrorMessage } from '@/utils/api-error';
+
+defineProps<{ loadError?: string | null }>();
+defineEmits<{ retry: [] }>();
 
 const store = useTripsStore();
 const { getAllStations } = useStations();
@@ -62,7 +66,7 @@ const handleSubmit = async () => {
         await store.create(input);
         closeModal();
     } catch (e: unknown) {
-        formError.value = e instanceof Error ? e.message : 'Erreur lors de la création';
+        formError.value = getApiErrorMessage(e, { client: 'Vérifie les champs du formulaire.' });
     } finally {
         submitting.value = false;
     }
@@ -128,7 +132,11 @@ const statusLabels: Record<string, string> = {
         </div>
 
         <!-- Loading -->
-        <AppLoader v-if="store.loading" size="sm" label="Chargement..." />
+        <AppLoader v-if="store.loading" size="sm" label="Chargement des voyages..." />
+
+        <AppErrorState
+            v-else-if="loadError" title="Impossible de charger tes voyages" :description="loadError"
+            @retry="$emit('retry')" />
 
         <!-- Prochain trip -->
         <template v-else-if="store.nextTrip">

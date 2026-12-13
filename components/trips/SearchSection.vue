@@ -75,9 +75,8 @@ v-if="!hasSearched" label="Lance une recherche pour explorer les stations"
                 <AppLoader v-else-if="loadingSearch" size="lg" label="Recherche en cours..." />
 
                 <!-- Erreur -->
-                <UAlert
-v-else-if="searchError" color="error" variant="soft" icon="i-lucide-alert-circle"
-                    :title="searchError" class="mb-4" />
+                <AppErrorState
+                    v-else-if="searchError" title="Recherche impossible" :description="searchError" class="mb-4" />
 
                 <!-- Résultats -->
                 <template v-else>
@@ -85,10 +84,9 @@ v-else-if="searchError" color="error" variant="soft" icon="i-lucide-alert-circle
                         {{ searchResults.length }} station{{ searchResults.length > 1 ? 's' : '' }} trouvée{{
                             searchResults.length > 1 ? 's' : '' }}
                     </p>
-                    <div v-if="searchResults.length === 0" class="text-center py-12">
-                        <UIcon name="i-lucide-search-x" class="text-6xl text-mountain-300 mx-auto mb-4" />
-                        <p class="text-mountain-500 text-lg">Aucune station ne correspond à tes critères</p>
-                    </div>
+                    <AppEmptyState
+                        v-if="searchResults.length === 0" label="Aucune station ne correspond à tes critères"
+                        description="Élargis la recherche ou retire un filtre." icon="i-lucide-search-x" dashed />
                     <div v-else class="grid grid-cols-1 gap-4">
                         <TripsStationCard
 v-for="station in searchResults" :key="station.id" :station="station"

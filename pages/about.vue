@@ -1,5 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'default' });
+useHead({ title: 'À propos' });
 </script>
 
 <template>

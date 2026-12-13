@@ -1,6 +1,9 @@
 <script setup lang="ts">
 
+import { getApiErrorMessage } from '@/utils/api-error';
+
 definePageMeta({ layout: 'default' });
+useHead({ title: 'Comparaison de stations' });
 
 const route = useRoute();
 const router = useRouter();
@@ -13,7 +16,7 @@ const ids = computed(() => {
 });
 
 // Charger les stations en parallèle
-const { data: stations, pending, error } = await useLazyAsyncData(
+const { data: stations, pending, error, refresh } = await useLazyAsyncData(
     `compare-${ids.value.join('-')}`,
     () => Promise.all(ids.value.map(id => getStationById(id))),
     { watch: [ids] }
@@ -45,13 +48,19 @@ icon="i-lucide-arrow-left" variant="ghost" color="neutral" class="mb-6"
                 </p>
             </div>
 
+            <!-- Vide : aucune station sélectionnée -->
+            <AppEmptyState
+                v-if="ids.length === 0" label="Aucune station à comparer"
+                description="Sélectionne jusqu'à 3 stations depuis la recherche de la page Trips."
+                icon="i-lucide-git-compare" dashed class="max-w-xl mx-auto" />
+
             <!-- Loading -->
-            <AppLoader v-if="pending" size="lg" label="Chargement des stations..." />
+            <AppLoader v-else-if="pending" size="lg" label="Chargement des stations..." />
 
             <!-- Error -->
-            <UAlert
-v-else-if="error || !stations" color="error" variant="soft" icon="i-lucide-alert-circle"
-                title="Impossible de charger les stations." class="max-w-xl mx-auto" />
+            <AppErrorState
+                v-else-if="error || !stations" title="Impossible de charger les stations"
+                :description="getApiErrorMessage(error?.cause ?? error)" class="max-w-xl mx-auto" @retry="refresh()" />
 
             <template v-else>
 

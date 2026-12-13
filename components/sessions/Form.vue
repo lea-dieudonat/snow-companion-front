@@ -110,6 +110,7 @@
 <script setup lang="ts">
 import type { CreateSessionInput, Session } from '~/types/session.types';
 import { CONDITION_OPTIONS } from '~/constants/conditions';
+import { getApiErrorMessage } from '~/utils/api-error';
 
 const props = defineProps<{
   session?: Session | null;
@@ -217,7 +218,7 @@ const handleSubmit = async () => {
       tricksInput.value = '';
     }
   } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : 'Une erreur est survenue';
+    error.value = getApiErrorMessage(e, { client: 'Vérifie les champs du formulaire.' });
   } finally {
     loading.value = false;
   }
