@@ -1,10 +1,15 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'default' });
+// Page publique : avec la navigation pour un utilisateur connecté, sans pour un visiteur
+// (la navigation et le planner appellent l'API, qui exige un token).
+definePageMeta({ layout: false });
 useHead({ title: 'À propos' });
+
+const userStore = useUserStore();
 </script>
 
 <template>
-  <div class="page-container-sm">
+  <NuxtLayout :name="userStore.isAuthenticated ? 'default' : false">
+  <div class="page-container-sm" :class="{ 'py-8': !userStore.isAuthenticated }">
     <AppPageHeader title="À propos" icon="i-lucide-info" />
 
     <UCard>
@@ -38,5 +43,11 @@ useHead({ title: 'À propos' });
         </p>
       </div>
     </UCard>
+
+    <div v-if="!userStore.isAuthenticated" class="flex flex-col sm:flex-row gap-2 justify-center mt-6">
+      <UButton to="/register" color="primary" icon="i-lucide-user-plus">Créer un compte</UButton>
+      <UButton to="/login" color="neutral" variant="outline" icon="i-lucide-log-in">Se connecter</UButton>
+    </div>
   </div>
+  </NuxtLayout>
 </template>

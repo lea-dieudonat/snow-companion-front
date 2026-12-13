@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { APP_NAME } from '@/constants/app.constants';
 import { getApiErrorMessage } from '@/utils/api-error';
+import { onboardingQuery } from '@/utils/auth-guard';
 
 definePageMeta({ layout: false });
 useHead({ title: 'Créer un compte' });
 
 const userStore = useUserStore();
+const route = useRoute();
 
 const form = reactive({ name: '', email: '', password: '' });
 const error = ref<string | null>(null);
@@ -17,7 +19,7 @@ async function handleRegister() {
   try {
     await userStore.register(form);
     // Onboarding : profil rider, puis première session.
-    await navigateTo({ path: '/profile', query: { onboarding: '1' } });
+    await navigateTo({ path: '/profile', query: onboardingQuery(route.query.redirect) });
   } catch (e) {
     error.value = getApiErrorMessage(e, {
       conflict: 'Un compte existe déjà avec cet email.',
@@ -64,7 +66,7 @@ async function handleRegister() {
       <template #footer>
         <p class="text-center text-sm text-mountain-500">
           Déjà un compte ?
-          <NuxtLink to="/login" class="text-ice-500 font-medium hover:underline">Se connecter</NuxtLink>
+          <NuxtLink :to="{ path: '/login', query: route.query }" class="text-ice-500 font-medium hover:underline">Se connecter</NuxtLink>
         </p>
       </template>
     </UCard>

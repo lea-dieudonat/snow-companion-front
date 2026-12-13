@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { UpsertProfilePayload } from '@/composables/useProfile';
+import { onboardingQuery } from '@/utils/auth-guard';
 
 definePageMeta({ layout: 'default' });
 useHead({ title: 'Mon profil' });
@@ -8,7 +9,7 @@ const route = useRoute();
 // Onboarding (après inscription) : étape 1 = profil rider, étape 2 = première session.
 const isOnboarding = computed(() => route.query.onboarding === '1');
 const goToFirstSession = async () => {
-  await navigateTo({ path: '/sessions/add-session', query: { onboarding: '1' } });
+  await navigateTo({ path: '/sessions/add-session', query: onboardingQuery(route.query.redirect) });
 };
 
 const userStore = useUserStore();
