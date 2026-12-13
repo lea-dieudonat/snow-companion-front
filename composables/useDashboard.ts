@@ -1,5 +1,6 @@
 import type { Session } from '@/types/session.types';
 import { CONDITIONS } from '@/constants/conditions';
+import { getApiErrorMessage } from '@/utils/api-error';
 
 function getCurrentSeason(): { start: Date; end: Date; label: string } {
     const now = new Date();
@@ -36,12 +37,14 @@ export const useDashboard = () => {
         error.value = '';
         try {
             await Promise.all([
+                // Recharge l'utilisateur s'il n'a pas pu l'être (API injoignable au chargement).
+                userStore.fetchMe(),
                 sessionsStore.load(),
                 favoritesStore.load(),
                 tripsStore.load(),
             ]);
         } catch (e: unknown) {
-            error.value = e instanceof Error ? e.message : 'Erreur de chargement';
+            error.value = getApiErrorMessage(e);
         } finally {
             loading.value = false;
         }

@@ -10,8 +10,13 @@ vi.mock('@/composables/useApi', () => ({
 
 const MOCK_USER_ID = 'test-user-id';
 
+const mockUser = {
+  userId: MOCK_USER_ID as string | null,
+  fetchMe: vi.fn(async () => 'anonymous'),
+};
+
 vi.mock('@/stores/user', () => ({
-  useUserStore: () => ({ userId: MOCK_USER_ID }),
+  useUserStore: () => mockUser,
 }));
 
 const makeSession = (overrides: Partial<Session> = {}): Session => ({
@@ -36,6 +41,8 @@ const makeSession = (overrides: Partial<Session> = {}): Session => ({
 describe('useSessionsStore', () => {
   beforeEach(() => {
     setActivePinia(createPinia());
+    mockUser.userId = MOCK_USER_ID;
+    mockUser.fetchMe.mockReset().mockResolvedValue('anonymous');
     mockApi.mockReset();
   });
 
@@ -89,6 +96,31 @@ describe('useSessionsStore', () => {
     });
     expect(result).toEqual(created);
     expect(store.sessions).toContainEqual(created);
+  });
+
+  it('create() recharge l\'utilisateur s\'il n\'est pas encore chargé', async () => {
+    mockUser.userId = null;
+    mockUser.fetchMe.mockImplementationOnce(async () => {
+      mockUser.userId = MOCK_USER_ID;
+      return 'authenticated';
+    });
+    mockApi.mockResolvedValueOnce({ session: makeSession() });
+
+    const store = useSessionsStore();
+    await store.create({ date: '2024-01-15', station: 'Courchevel' });
+
+    expect(mockUser.fetchMe).toHaveBeenCalledOnce();
+    expect(mockApi).toHaveBeenCalledWith('/sessions', expect.objectContaining({
+      body: expect.objectContaining({ userId: MOCK_USER_ID }),
+    }));
+  });
+
+  it('create() échoue si l\'utilisateur reste introuvable', async () => {
+    mockUser.userId = null;
+    const store = useSessionsStore();
+    await expect(store.create({ date: '2024-01-15', station: 'Courchevel' }))
+      .rejects.toThrow('Utilisateur non authentifié');
+    expect(mockApi).not.toHaveBeenCalled();
   });
 
   it('update() modifie la session dans la liste', async () => {

@@ -51,7 +51,7 @@
           <h3 class="text-sm font-semibold text-mountain-700 dark:text-mountain-300 uppercase tracking-wide">
             Performances <span class="text-mountain-400 font-normal normal-case tracking-normal">(optionnel)</span>
           </h3>
-          <UDivider class="flex-1" />
+          <USeparator class="flex-1" />
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -110,6 +110,7 @@
 <script setup lang="ts">
 import type { CreateSessionInput, Session } from '~/types/session.types';
 import { CONDITION_OPTIONS } from '~/constants/conditions';
+import { getApiErrorMessage } from '~/utils/api-error';
 
 const props = defineProps<{
   session?: Session | null;
@@ -217,7 +218,7 @@ const handleSubmit = async () => {
       tricksInput.value = '';
     }
   } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : 'Une erreur est survenue';
+    error.value = getApiErrorMessage(e, { client: 'Vérifie les champs du formulaire.' });
   } finally {
     loading.value = false;
   }

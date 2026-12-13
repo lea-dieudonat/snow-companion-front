@@ -140,7 +140,7 @@ const handleLogout = () => {
           </template>
 
           <template v-if="profileExpanded">
-            <ProfileRiderForm
+            <ProfileRiderProfileForm
               :profile="profile"
               :loading="loadingProfile"
               :saving="saving"
@@ -154,7 +154,7 @@ const handleLogout = () => {
 
         <!-- À propos + Déconnexion -->
         <div class="space-y-2 pb-2">
-          <UDivider />
+          <USeparator />
           <NuxtLink
             to="/about"
             class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-mountain-700 dark:text-mountain-300 hover:bg-mountain-100 dark:hover:bg-mountain-800 transition-colors no-underline"

@@ -1,10 +1,17 @@
 <script setup lang="ts">
-const userStore = useUserStore();
-await useAsyncData('auth-init', () => userStore.fetchMe());
+import { APP_NAME } from '@/constants/app.constants';
+
+// La session est restaurée par le middleware global `auth.global.ts`.
+useHead({
+  titleTemplate: (title?: string) => (title ? `${title} · ${APP_NAME}` : APP_NAME),
+  htmlAttrs: { lang: 'fr' },
+});
 </script>
 
 <template>
-  <NuxtLayout>
-    <NuxtPage />
-  </NuxtLayout>
+  <UApp>
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </UApp>
 </template>

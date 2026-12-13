@@ -38,7 +38,7 @@ v-model="searchQuery" icon="i-lucide-mountain-snow" placeholder="Val Thorens, Le
           class="w-full" />
       </UFormField>
 
-      <UDivider />
+      <USeparator />
 
       <!-- Max distance -->
       <AppRangeFilter

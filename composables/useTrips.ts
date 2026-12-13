@@ -1,5 +1,6 @@
 import type { Station, StationFilters } from '@/types/station.types';
 import { getDailyPassPrice } from '@/utils/station.utils';
+import { getApiErrorMessage } from '@/utils/api-error';
 
 export const useTrips = () => {
     const router = useRouter();
@@ -7,6 +8,38 @@ export const useTrips = () => {
     const { getAllStations } = useStations();
     const favorites = useFavoritesStore();
     const tripsStore = useTripsStore();
+    // storeToRefs : garder la réactivité (favorites.loading seul serait une copie figée).
+    const { stations: favoriteStations, ids: favoriteIds, loading: loadingFavorites } = storeToRefs(favorites);
+
+    // --- Chargement initial ---
+    const favoritesError = ref<string | null>(null);
+    const tripsError = ref<string | null>(null);
+
+    const loadFavorites = async () => {
+        favoritesError.value = null;
+        try {
+            await favorites.load();
+        } catch (e: unknown) {
+            favoritesError.value = getApiErrorMessage(e);
+        }
+    };
+
+    const loadTrips = async () => {
+        tripsError.value = null;
+        try {
+            await tripsStore.load();
+        } catch (e: unknown) {
+            tripsError.value = getApiErrorMessage(e);
+        }
+    };
+
+    const handleToggleFavorite = async (stationId: string) => {
+        try {
+            await favorites.toggle(stationId);
+        } catch (e: unknown) {
+            toast.add({ title: 'Favori non modifié', description: getApiErrorMessage(e), color: 'error' });
+        }
+    };
 
     // --- Recherche ---
     const hasSearched = ref(false);
@@ -41,7 +74,7 @@ export const useTrips = () => {
 
             searchResults.value = results;
         } catch (e: unknown) {
-            searchError.value = e instanceof Error ? e.message : 'Erreur lors de la recherche';
+            searchError.value = getApiErrorMessage(e);
         } finally {
             loadingSearch.value = false;
         }
@@ -71,11 +104,16 @@ export const useTrips = () => {
 
     return {
         // --- Favoris (depuis le store) ---
-        favoriteStations: favorites.stations,
-        favoriteIds: favorites.ids,
-        loadingFavorites: favorites.loading,
-        loadFavorites: favorites.load,
-        handleToggleFavorite: favorites.toggle,
+        favoriteStations,
+        favoriteIds,
+        loadingFavorites,
+        favoritesError,
+        loadFavorites,
+        handleToggleFavorite,
+
+        // --- Voyages ---
+        tripsError,
+        loadTrips,
 
         // --- Recherche ---
         hasSearched,

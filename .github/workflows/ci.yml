@@ -22,8 +22,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # `vue-tsc --noEmit` seul ne vérifie rien : le tsconfig racine n'a que des références.
       - name: Type-check
-        run: npx vue-tsc --noEmit
+        run: npx nuxt typecheck
 
       - name: Lint
         run: npm run lint

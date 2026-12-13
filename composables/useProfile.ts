@@ -1,3 +1,5 @@
+import { getApiErrorMessage } from '@/utils/api-error';
+
 export interface UserProfile {
   id: string;
   userId: string;
@@ -41,7 +43,7 @@ export const useProfile = () => {
       const res = await api<{ profile: UserProfile | null }>('/users/profile');
       profile.value = res.profile;
     } catch (e: unknown) {
-      error.value = e instanceof Error ? e.message : 'Erreur lors du chargement du profil';
+      error.value = getApiErrorMessage(e);
     } finally {
       loading.value = false;
     }
@@ -58,7 +60,7 @@ export const useProfile = () => {
       profile.value = res.profile;
       return true;
     } catch (e: unknown) {
-      error.value = e instanceof Error ? e.message : 'Erreur lors de la sauvegarde';
+      error.value = getApiErrorMessage(e, { client: 'Vérifie les champs du profil.' });
       return false;
     } finally {
       saving.value = false;

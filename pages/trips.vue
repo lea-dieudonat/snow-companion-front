@@ -1,24 +1,27 @@
 <script setup lang="ts">
 import { useTrips } from '@/composables/useTrips';
-definePageMeta({ layout: 'default', middleware: 'auth' });
+definePageMeta({ layout: 'default' });
+useHead({ title: 'Mes trips' });
 
 const {
   favoriteStations,
   favoriteIds,
   loadingFavorites,
+  favoritesError,
   loadFavorites,
+  tripsError,
+  loadTrips,
   handleToggleFavorite,
   hasSearched,
   searchResults,
   loadingSearch,
   searchError,
   handleSearch,
-  tripsStore,
   compareStations,
   handleCompareStation,
   handleSelectStation
 } = useTrips();
-onMounted(() => { loadFavorites(); tripsStore.load(); });
+onMounted(() => { loadFavorites(); loadTrips(); });
 </script>
 
 <template>
@@ -29,14 +32,14 @@ onMounted(() => { loadFavorites(); tripsStore.load(); });
     <div class="max-w-7xl mx-auto space-y-10">
       <!-- SECTION 1 : Stations favorites + météo                           -->
       <TripsFavoritesSection :favorite-stations="favoriteStations" :loading-favorites="loadingFavorites"
-        @toggle-favorite="handleToggleFavorite" />
+        :error="favoritesError" @toggle-favorite="handleToggleFavorite" @retry="loadFavorites" />
       <!-- SECTION 2 : Recherche de stations                                -->
       <TripsSearchSection :favorite-ids="favoriteIds" :compare-stations="compareStations" :has-searched="hasSearched"
         :search-results="searchResults" :loading-search="loadingSearch" :search-error="searchError"
         @search="handleSearch" @compare-station="handleCompareStation" @select-station="handleSelectStation"
         @toggle-favorite="handleToggleFavorite" />
       <!-- SECTION 3 : Prochain voyage               -->
-      <TripsNextTripSection />
+      <TripsNextTripSection :load-error="tripsError" @retry="loadTrips" />
     </div>
   </div>
 </template>

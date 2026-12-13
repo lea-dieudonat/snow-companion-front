@@ -4,10 +4,12 @@ import type { Station } from '@/types/station.types';
 defineProps<{
     favoriteStations: Station[];
     loadingFavorites: boolean;
+    error?: string | null;
 }>();
 
 defineEmits<{
     toggleFavorite: [stationId: string];
+    retry: [];
 }>();
 
 </script>
@@ -19,7 +21,11 @@ defineEmits<{
             Mes stations favorites
         </h3>
 
-        <AppLoader v-if="loadingFavorites" />
+        <AppLoader v-if="loadingFavorites" label="Chargement des favoris..." />
+
+        <AppErrorState
+            v-else-if="error" title="Impossible de charger tes favoris" :description="error"
+            @retry="$emit('retry')" />
 
         <AppEmptyState
 v-else-if="favoriteStations.length === 0" label="Aucune station favorite pour l'instant"
