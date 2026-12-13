@@ -156,7 +156,7 @@ const handleSubmit = async (payload: UpsertProfilePayload) => {
           Profil rider
         </h2>
       </template>
-      <ProfileRiderForm
+      <ProfileRiderProfileForm
         :profile="profile"
         :loading="loadingProfile"
         :saving="saving"

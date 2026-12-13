@@ -10,9 +10,10 @@ withDefaults(defineProps<{
 });
 
 const emit = defineEmits<{ retry: [] }>();
-const attrs = useAttrs();
 // Le bouton « Réessayer » n'apparaît que si le parent écoute `@retry`.
-const canRetry = computed(() => typeof attrs.onRetry === 'function' || Array.isArray(attrs.onRetry));
+// (`useAttrs()` ne voit pas `onRetry` : Vue le retire car `retry` est déclaré dans defineEmits.)
+const instance = getCurrentInstance();
+const canRetry = computed(() => !!instance?.vnode.props?.onRetry);
 </script>
 
 <template>

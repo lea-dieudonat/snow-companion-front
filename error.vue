@@ -13,7 +13,8 @@ const description = computed(() =>
     : 'Le service rencontre un problème. Réessaie dans quelques instants.',
 );
 
-useHead({ title, htmlAttrs: { lang: 'fr' } });
+// error.vue est rendu hors de app.vue : le titleTemplate ne s'applique pas, on le refait ici.
+useHead({ title: computed(() => `${title.value} · ${APP_NAME}`), htmlAttrs: { lang: 'fr' } });
 
 const goHome = () => clearError({ redirect: '/' });
 const retry = () => reloadNuxtApp();

@@ -140,7 +140,7 @@ const handleLogout = () => {
           </template>
 
           <template v-if="profileExpanded">
-            <ProfileRiderForm
+            <ProfileRiderProfileForm
               :profile="profile"
               :loading="loadingProfile"
               :saving="saving"
