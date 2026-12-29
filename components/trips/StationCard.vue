@@ -30,7 +30,7 @@ const emit = defineEmits<{
         <div class="flex items-center gap-1">
           <UButton
 :icon="isFavorite ? 'i-lucide-heart' : 'i-lucide-heart'" :color="isFavorite ? 'error' : 'neutral'"
-            :variant="isFavorite ? 'soft' : 'ghost'" size="xs" aria-label="Ajouter aux favoris"
+            :variant="isFavorite ? 'soft' : 'ghost'" size="xs" :aria-label="isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'" :aria-pressed="!!isFavorite"
             @click.stop="emit('favorite', station)" />
           <UButton
 icon="i-lucide-git-compare" color="neutral" variant="ghost" size="xs"

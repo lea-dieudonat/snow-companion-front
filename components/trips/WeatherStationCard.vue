@@ -67,7 +67,8 @@ const snowColor = (cm: number) => {
                     <UButton
 :icon="isFavorite ? 'i-lucide-heart' : 'i-lucide-heart'"
                         :color="isFavorite ? 'error' : 'neutral'" :variant="isFavorite ? 'soft' : 'ghost'" size="xs"
-                        @click="emit('toggleFavorite', station.id)" />
+                        :aria-label="isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+                        :aria-pressed="isFavorite" @click="emit('toggleFavorite', station.id)" />
                     <UButton
 icon="i-lucide-external-link" color="neutral" variant="ghost" size="xs"
                         :to="`/stations/${station.id}`" />
